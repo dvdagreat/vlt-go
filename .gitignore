@@ -1,0 +1,32 @@
+# Binaries
+vlt_go
+vlt_go.exe
+vlt_daemon_go
+vlt_daemon_go.exe
+
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go workspace
+go.work
+go.work.sum
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vault data (for testing)
+.vlt/
