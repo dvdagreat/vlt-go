@@ -81,10 +81,50 @@ func HandlePasswordAdd(service, identifier string) error {
 		return err
 	}
 
+	// Open store to check existing services
+	store, err := storage.NewStore(vaultPath)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+
+	// Always ensure tables exist
+	if err := store.Init(); err != nil {
+		return fmt.Errorf("failed to initialize vault: %w", err)
+	}
+
+	// If service not provided via flag, show selection menu
 	if service == "" {
-		service, err = utils.ReadInput("Service: ")
-		if err != nil {
-			return err
+		services, err := store.GetServiceList()
+		if err == nil && len(services) > 0 {
+			// Show existing services with option to create new
+			fmt.Println("\nExisting services:")
+			for i, s := range services {
+				fmt.Printf("%d. %s\n", i+1, s)
+			}
+			fmt.Printf("%d. Create new service\n", len(services)+1)
+
+			choice, err := utils.ReadInt("Select service: ")
+			if err != nil || choice < 1 || choice > len(services)+1 {
+				return fmt.Errorf("invalid choice")
+			}
+
+			if choice == len(services)+1 {
+				// Create new service
+				service, err = utils.ReadInput("New service name: ")
+				if err != nil {
+					return err
+				}
+			} else {
+				// Use existing service
+				service = services[choice-1]
+			}
+		} else {
+			// No existing services, just prompt for name
+			service, err = utils.ReadInput("Service: ")
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -113,18 +153,6 @@ func HandlePasswordAdd(service, identifier string) error {
 	ciphertext, nonce, err := cryptoHandler.Encrypt(secret)
 	if err != nil {
 		return err
-	}
-
-	// Open store and ensure it's initialized
-	store, err := storage.NewStore(vaultPath)
-	if err != nil {
-		return err
-	}
-	defer store.Close()
-
-	// Always call Init to ensure table exists (CREATE TABLE IF NOT EXISTS)
-	if err := store.Init(); err != nil {
-		return fmt.Errorf("failed to initialize vault: %w", err)
 	}
 
 	if err := store.AddCredential(service, identifier, ciphertext, nonce); err != nil {
