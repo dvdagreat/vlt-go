@@ -12,12 +12,11 @@ import (
 	"github.com/dvdagreat/vlt-go/pkg/storage"
 )
 
-func getMasterPassword(sessionID string) (string, error) {
+func getMasterPassword() (string, error) {
 	socketPath, err := daemon.GetSocketPath()
 	if err == nil {
 		req := utils.DaemonRequest{
-			Action:    "get",
-			SessionID: sessionID,
+			Action: "get",
 		}
 		resp, err := utils.SendToDaemon(socketPath, req)
 		if err == nil && resp.Success {
@@ -30,16 +29,13 @@ func getMasterPassword(sessionID string) (string, error) {
 		return "", err
 	}
 
-	if sessionID != "" {
-		socketPath, err := daemon.GetSocketPath()
-		if err == nil {
-			req := utils.DaemonRequest{
-				Action:    "store",
-				SessionID: sessionID,
-				Password:  password,
-			}
-			utils.SendToDaemon(socketPath, req)
+	socketPath, err = daemon.GetSocketPath()
+	if err == nil {
+		req := utils.DaemonRequest{
+			Action:   "store",
+			Password: password,
 		}
+		utils.SendToDaemon(socketPath, req)
 	}
 
 	return password, nil
@@ -75,8 +71,6 @@ func ensureSalt(vaultDir string) ([]byte, error) {
 }
 
 func HandlePasswordAdd(service, identifier string) error {
-	sessionID, _ := crypto.GenerateSessionID()
-	
 	vaultPath, err := storage.GetVaultPath()
 	if err != nil {
 		return err
@@ -110,7 +104,7 @@ func HandlePasswordAdd(service, identifier string) error {
 		return err
 	}
 
-	masterPassword, err := getMasterPassword(sessionID)
+	masterPassword, err := getMasterPassword()
 	if err != nil {
 		return err
 	}
@@ -140,8 +134,6 @@ func HandlePasswordAdd(service, identifier string) error {
 }
 
 func HandlePasswordGet(service, identifier string) error {
-	sessionID, _ := crypto.GenerateSessionID()
-	
 	vaultPath, err := storage.GetVaultPath()
 	if err != nil {
 		return err
@@ -200,7 +192,7 @@ func HandlePasswordGet(service, identifier string) error {
 		return err
 	}
 
-	masterPassword, err := getMasterPassword(sessionID)
+	masterPassword, err := getMasterPassword()
 	if err != nil {
 		return err
 	}
@@ -229,8 +221,6 @@ func HandlePasswordGet(service, identifier string) error {
 }
 
 func HandlePasswordEdit(service, identifier string) error {
-	sessionID, _ := crypto.GenerateSessionID()
-	
 	vaultPath, err := storage.GetVaultPath()
 	if err != nil {
 		return err
@@ -266,7 +256,7 @@ func HandlePasswordEdit(service, identifier string) error {
 		return err
 	}
 
-	masterPassword, err := getMasterPassword(sessionID)
+	masterPassword, err := getMasterPassword()
 	if err != nil {
 		return err
 	}

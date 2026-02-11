@@ -51,9 +51,8 @@ func Confirm(prompt string) bool {
 }
 
 type DaemonRequest struct {
-	Action    string `json:"action"`
-	SessionID string `json:"session_id,omitempty"`
-	Password  string `json:"password,omitempty"`
+	Action   string `json:"action"`
+	Password string `json:"password,omitempty"`
 }
 
 type DaemonResponse struct {

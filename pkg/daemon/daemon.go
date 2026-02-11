@@ -21,19 +21,17 @@ const (
 type Session struct {
 	Password  string
 	ExpiresAt time.Time
-	mu        sync.RWMutex
 }
 
 type Daemon struct {
-	sessions map[string]*Session
+	session  *Session
 	mu       sync.RWMutex
 	listener net.Listener
 }
 
 type Request struct {
-	Action    string `json:"action"`
-	SessionID string `json:"session_id,omitempty"`
-	Password  string `json:"password,omitempty"`
+	Action   string `json:"action"`
+	Password string `json:"password,omitempty"`
 }
 
 type Response struct {
@@ -56,62 +54,36 @@ func GetSocketPath() (string, error) {
 
 func NewDaemon() *Daemon {
 	return &Daemon{
-		sessions: make(map[string]*Session),
+		session: nil,
 	}
 }
 
-func (d *Daemon) cleanupExpiredSessions() {
-	ticker := time.NewTicker(30 * time.Second)
-	defer ticker.Stop()
-
-	for range ticker.C {
-		d.mu.Lock()
-		now := time.Now()
-		for id, session := range d.sessions {
-			session.mu.RLock()
-			expired := now.After(session.ExpiresAt)
-			session.mu.RUnlock()
-
-			if expired {
-				delete(d.sessions, id)
-			}
-		}
-		d.mu.Unlock()
-	}
-}
-
-func (d *Daemon) storePassword(sessionID, password string) {
+func (d *Daemon) storePassword(password string) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
-	session := &Session{
+	d.session = &Session{
 		Password:  password,
 		ExpiresAt: time.Now().Add(SessionTimeout),
 	}
-	d.sessions[sessionID] = session
 }
 
-func (d *Daemon) getPassword(sessionID string) (string, bool) {
-	d.mu.RLock()
-	session, ok := d.sessions[sessionID]
-	d.mu.RUnlock()
+func (d *Daemon) getPassword() (string, bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
 
-	if !ok {
+	if d.session == nil {
 		return "", false
 	}
 
-	session.mu.Lock()
-	defer session.mu.Unlock()
-
-	if time.Now().After(session.ExpiresAt) {
-		d.mu.Lock()
-		delete(d.sessions, sessionID)
-		d.mu.Unlock()
+	if time.Now().After(d.session.ExpiresAt) {
+		d.session = nil
 		return "", false
 	}
 
-	session.ExpiresAt = time.Now().Add(SessionTimeout)
-	return session.Password, true
+	// Extend session timeout on each access
+	d.session.ExpiresAt = time.Now().Add(SessionTimeout)
+	return d.session.Password, true
 }
 
 func (d *Daemon) handleConnection(conn net.Conn) {
@@ -132,21 +104,17 @@ func (d *Daemon) handleConnection(conn net.Conn) {
 
 	switch req.Action {
 	case "store":
-		if req.SessionID == "" || req.Password == "" {
-			resp = Response{Success: false, Message: "Missing session_id or password"}
+		if req.Password == "" {
+			resp = Response{Success: false, Message: "Missing password"}
 		} else {
-			d.storePassword(req.SessionID, req.Password)
+			d.storePassword(req.Password)
 			resp = Response{Success: true, Message: "Password stored"}
 		}
 	case "get":
-		if req.SessionID == "" {
-			resp = Response{Success: false, Message: "Missing session_id"}
+		if password, ok := d.getPassword(); ok {
+			resp = Response{Success: true, Password: password}
 		} else {
-			if password, ok := d.getPassword(req.SessionID); ok {
-				resp = Response{Success: true, Password: password}
-			} else {
-				resp = Response{Success: false, Message: "Session not found or expired"}
-			}
+			resp = Response{Success: false, Message: "Session not found or expired"}
 		}
 	default:
 		resp = Response{Success: false, Message: "Unknown action"}
@@ -170,8 +138,6 @@ func (d *Daemon) Start(socketPath string) error {
 	}
 
 	log.Printf("Daemon listening on %s", socketPath)
-
-	go d.cleanupExpiredSessions()
 
 	for {
 		conn, err := listener.Accept()
