@@ -35,6 +35,22 @@ func ReadInput(prompt string) (string, error) {
 	return strings.TrimSpace(input), nil
 }
 
+func ReadInt(prompt string) (int, error) {
+	fmt.Print(prompt)
+	reader := bufio.NewReader(os.Stdin)
+	input, err := reader.ReadString('\n')
+	if err != nil {
+		return 0, err
+	}
+	input = strings.TrimSpace(input)
+	var num int
+	_, err = fmt.Sscanf(input, "%d", &num)
+	if err != nil {
+		return 0, fmt.Errorf("invalid number")
+	}
+	return num, nil
+}
+
 func CopyToClipboard(text string) error {
 	return clipboard.WriteAll(text)
 }

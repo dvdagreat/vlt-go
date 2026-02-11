@@ -156,15 +156,13 @@ func HandlePasswordGet(service, identifier string) error {
 			return fmt.Errorf("no credentials found")
 		}
 
-		fmt.Println("Available services:")
+		fmt.Println("\nAvailable services:")
 		for i, s := range services {
 			fmt.Printf("%d. %s\n", i+1, s)
 		}
 
-		var choice int
-		fmt.Print("Select service: ")
-		fmt.Scanf("%d", &choice)
-		if choice < 1 || choice > len(services) {
+		choice, err := utils.ReadInt("Select service: ")
+		if err != nil || choice < 1 || choice > len(services) {
 			return fmt.Errorf("invalid choice")
 		}
 		service = services[choice-1]
@@ -174,14 +172,13 @@ func HandlePasswordGet(service, identifier string) error {
 			return fmt.Errorf("no identifiers found")
 		}
 
-		fmt.Println("Available identifiers:")
+		fmt.Println("\nAvailable identifiers:")
 		for i, id := range identifiers {
 			fmt.Printf("%d. %s\n", i+1, id)
 		}
 
-		fmt.Print("Select identifier: ")
-		fmt.Scanf("%d", &choice)
-		if choice < 1 || choice > len(identifiers) {
+		choice, err = utils.ReadInt("Select identifier: ")
+		if err != nil || choice < 1 || choice > len(identifiers) {
 			return fmt.Errorf("invalid choice")
 		}
 		identifier = identifiers[choice-1]
