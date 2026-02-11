@@ -30,8 +30,15 @@ func HandleConfigPurge() error {
 		return fmt.Errorf("failed to get vault path: %w", err)
 	}
 
+	// Remove vault database
 	if err := os.Remove(vaultPath); err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("failed to remove vault: %w", err)
+	}
+
+	// Remove salt file
+	saltPath := filepath.Join(filepath.Dir(vaultPath), "salt")
+	if err := os.Remove(saltPath); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("failed to remove salt: %w", err)
 	}
 
 	fmt.Println("Vault purged successfully")

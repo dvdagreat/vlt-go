@@ -76,10 +76,6 @@ func HandlePasswordAdd(service, identifier string) error {
 		return err
 	}
 
-	if err := ensureVaultInitialized(vaultPath); err != nil {
-		return err
-	}
-
 	salt, err := ensureSalt(filepath.Dir(vaultPath))
 	if err != nil {
 		return err
@@ -119,11 +115,17 @@ func HandlePasswordAdd(service, identifier string) error {
 		return err
 	}
 
+	// Open store and ensure it's initialized
 	store, err := storage.NewStore(vaultPath)
 	if err != nil {
 		return err
 	}
 	defer store.Close()
+
+	// Always call Init to ensure table exists (CREATE TABLE IF NOT EXISTS)
+	if err := store.Init(); err != nil {
+		return fmt.Errorf("failed to initialize vault: %w", err)
+	}
 
 	if err := store.AddCredential(service, identifier, ciphertext, nonce); err != nil {
 		return err
@@ -149,6 +151,11 @@ func HandlePasswordGet(service, identifier string) error {
 		return err
 	}
 	defer store.Close()
+
+	// Ensure table exists
+	if err := store.Init(); err != nil {
+		return fmt.Errorf("failed to initialize vault: %w", err)
+	}
 
 	if service == "" || identifier == "" {
 		services, err := store.GetServiceList()
@@ -234,6 +241,11 @@ func HandlePasswordEdit(service, identifier string) error {
 	}
 	defer store.Close()
 
+	// Ensure table exists
+	if err := store.Init(); err != nil {
+		return fmt.Errorf("failed to initialize vault: %w", err)
+	}
+
 	if service == "" {
 		service, err = utils.ReadInput("Service: ")
 		if err != nil {
@@ -287,6 +299,11 @@ func HandlePasswordRemove(service, identifier string) error {
 		return err
 	}
 	defer store.Close()
+
+	// Ensure table exists
+	if err := store.Init(); err != nil {
+		return fmt.Errorf("failed to initialize vault: %w", err)
+	}
 
 	if service == "" {
 		service, err = utils.ReadInput("Service: ")
