@@ -10,7 +10,19 @@ Supports **Linux** and **Windows**.
 
 ### Install Globally
 
-Install `vlt_go` and `vlt_daemon_go` globally using Go. This works on all platforms (Linux, macOS, Windows):
+#### Method 1: Direct Install (Recommended)
+
+Install `vlt_go` and `vlt_daemon_go` directly from GitHub:
+
+```bash
+# Install both binaries
+go install github.com/dvdagreat/vlt-go/cmd/vlt_go@latest
+go install github.com/dvdagreat/vlt-go/cmd/vlt_daemon_go@latest
+```
+
+#### Method 2: Clone and Install
+
+Clone the repository and install locally:
 
 ```bash
 # Clone the repository
