@@ -274,18 +274,39 @@ func HandlePasswordEdit(service, identifier string) error {
 		return fmt.Errorf("failed to initialize vault: %w", err)
 	}
 
-	if service == "" {
-		service, err = utils.ReadInput("Service: ")
-		if err != nil {
-			return err
+	// Interactive service selection if not provided via flag
+	if service == "" || identifier == "" {
+		services, err := store.GetServiceList()
+		if err != nil || len(services) == 0 {
+			return fmt.Errorf("no credentials found")
 		}
-	}
 
-	if identifier == "" {
-		identifier, err = utils.ReadInput("Identifier: ")
-		if err != nil {
-			return err
+		fmt.Println("\nAvailable services:")
+		for i, s := range services {
+			fmt.Printf("%d. %s\n", i+1, s)
 		}
+
+		choice, err := utils.ReadInt("Select service: ")
+		if err != nil || choice < 1 || choice > len(services) {
+			return fmt.Errorf("invalid choice")
+		}
+		service = services[choice-1]
+
+		identifiers, err := store.GetIdentifierListByServiceName(service)
+		if err != nil || len(identifiers) == 0 {
+			return fmt.Errorf("no identifiers found for service: %s", service)
+		}
+
+		fmt.Println("\nAvailable identifiers:")
+		for i, id := range identifiers {
+			fmt.Printf("%d. %s\n", i+1, id)
+		}
+
+		choice, err = utils.ReadInt("Select identifier: ")
+		if err != nil || choice < 1 || choice > len(identifiers) {
+			return fmt.Errorf("invalid choice")
+		}
+		identifier = identifiers[choice-1]
 	}
 
 	newSecret, err := utils.ReadPassword("New secret: ")
@@ -333,18 +354,39 @@ func HandlePasswordRemove(service, identifier string) error {
 		return fmt.Errorf("failed to initialize vault: %w", err)
 	}
 
-	if service == "" {
-		service, err = utils.ReadInput("Service: ")
-		if err != nil {
-			return err
+	// Interactive service and identifier selection if not provided via flags
+	if service == "" || identifier == "" {
+		services, err := store.GetServiceList()
+		if err != nil || len(services) == 0 {
+			return fmt.Errorf("no credentials found")
 		}
-	}
 
-	if identifier == "" {
-		identifier, err = utils.ReadInput("Identifier: ")
-		if err != nil {
-			return err
+		fmt.Println("\nAvailable services:")
+		for i, s := range services {
+			fmt.Printf("%d. %s\n", i+1, s)
 		}
+
+		choice, err := utils.ReadInt("Select service: ")
+		if err != nil || choice < 1 || choice > len(services) {
+			return fmt.Errorf("invalid choice")
+		}
+		service = services[choice-1]
+
+		identifiers, err := store.GetIdentifierListByServiceName(service)
+		if err != nil || len(identifiers) == 0 {
+			return fmt.Errorf("no identifiers found for service: %s", service)
+		}
+
+		fmt.Println("\nAvailable identifiers:")
+		for i, id := range identifiers {
+			fmt.Printf("%d. %s\n", i+1, id)
+		}
+
+		choice, err = utils.ReadInt("Select identifier: ")
+		if err != nil || choice < 1 || choice > len(identifiers) {
+			return fmt.Errorf("invalid choice")
+		}
+		identifier = identifiers[choice-1]
 	}
 
 	if !utils.Confirm(fmt.Sprintf("Remove credential for %s/%s?", service, identifier)) {
