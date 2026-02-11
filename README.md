@@ -7,6 +7,15 @@ Supports **Linux** and **Windows**.
 
 ### Prerequisites
 - Go 1.19 or later installed (https://go.dev/dl/)
+- **Build Tools** (required for CGO compilation):
+  - **Linux**: Install build-essential
+    ```bash
+    sudo apt update
+    sudo apt install build-essential
+    ```
+  - **Windows**: Install GCC (via MinGW-w64 or TDM-GCC)
+    - MinGW-w64: https://www.mingw-w64.org/downloads/
+    - TDM-GCC: https://jmeubank.github.io/tdm-gcc/
 
 ### Install Globally
 
@@ -14,8 +23,26 @@ Supports **Linux** and **Windows**.
 
 Install `vlt_go` and `vlt_daemon_go` directly from GitHub:
 
+**Linux:**
 ```bash
-# Install both binaries
+# Enable CGO and install both binaries
+export CGO_ENABLED=1
+go install github.com/dvdagreat/vlt-go/cmd/vlt_go@latest
+go install github.com/dvdagreat/vlt-go/cmd/vlt_daemon_go@latest
+```
+
+**Windows (PowerShell):**
+```powershell
+# Enable CGO and install both binaries
+$env:CGO_ENABLED=1
+go install github.com/dvdagreat/vlt-go/cmd/vlt_go@latest
+go install github.com/dvdagreat/vlt-go/cmd/vlt_daemon_go@latest
+```
+
+**Windows (CMD):**
+```cmd
+REM Enable CGO and install both binaries
+set CGO_ENABLED=1
 go install github.com/dvdagreat/vlt-go/cmd/vlt_go@latest
 go install github.com/dvdagreat/vlt-go/cmd/vlt_daemon_go@latest
 ```
@@ -24,12 +51,38 @@ go install github.com/dvdagreat/vlt-go/cmd/vlt_daemon_go@latest
 
 Clone the repository and install locally:
 
+**Linux:**
 ```bash
 # Clone the repository
 git clone https://github.com/dvdagreat/vlt-go.git
 cd vlt-go
 
-# Install both binaries globally
+# Enable CGO and install both binaries globally
+export CGO_ENABLED=1
+go install ./cmd/vlt_go
+go install ./cmd/vlt_daemon_go
+```
+
+**Windows (PowerShell):**
+```powershell
+# Clone the repository
+git clone https://github.com/dvdagreat/vlt-go.git
+cd vlt-go
+
+# Enable CGO and install both binaries globally
+$env:CGO_ENABLED=1
+go install ./cmd/vlt_go
+go install ./cmd/vlt_daemon_go
+```
+
+**Windows (CMD):**
+```cmd
+REM Clone the repository
+git clone https://github.com/dvdagreat/vlt-go.git
+cd vlt-go
+
+REM Enable CGO and install both binaries globally
+set CGO_ENABLED=1
 go install ./cmd/vlt_go
 go install ./cmd/vlt_daemon_go
 ```
