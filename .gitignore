@@ -1,8 +1,8 @@
 # Binaries
-vlt_go
-vlt_go.exe
-vlt_daemon_go
-vlt_daemon_go.exe
+./vlt_go
+./vlt_go.exe
+./vlt_daemon_go
+./vlt_daemon_go.exe
 
 # Go build artifacts
 *.exe
